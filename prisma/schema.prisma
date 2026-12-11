@@ -141,6 +141,7 @@ model Meeting {
   minParticipants   Int                 @default(1)
   maxParticipants   Int                 @default(1)
 
+
   // GROUP FIELDS
   groupId           String?
   group             FriendGroup?        @relation(fields: [groupId], references: [id])
