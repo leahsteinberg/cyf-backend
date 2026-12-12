@@ -200,8 +200,7 @@ describe('handleDeleteUser', () => {
     await handleDeleteUser({ headers: {} } as any, res as any);
 
     expect(res.status).toHaveBeenCalledWith(500);
-    expect(res.json).toHaveBeenCalledWith(
-      expect.objectContaining({ error: 'Failed to delete account', details: 'DB connection lost' })
-    );
+    // Internal error text must not leak to the client.
+    expect(res.json).toHaveBeenCalledWith({ error: 'Failed to delete account' });
   });
 });

@@ -2,6 +2,7 @@ import { pickFriendIdToOffer } from './friendship.js';
 import { isTimePast } from './utils.js';
 import { OPEN_OFFER_STATE, ACCEPTED_OFFER_STATE, EXPIRED_OFFER_STATE, ACCEPTED_MEETING_STATE, SEARCHING_MEETING_STATE, type Meeting, type Offer } from '../types.js';
 import { prisma } from './auth.js';
+import { ConflictError } from './errors.js';
 import { getOfferById, getMeetingOffers } from './query/offer-lookup.js';
 import { setOfferExpired, setOfferRejected } from './update/offer-update.js';
 import { getUserFromMeetingId } from './query/meeting-lookup.js';
@@ -14,10 +15,10 @@ export { getOffersForUser, getOfferById, getMeetingOffers } from './query/offer-
 
 export type AcceptOfferErrorCode = 'OFFER_NOT_AVAILABLE' | 'MEETING_NOT_AVAILABLE';
 
-export class AcceptOfferError extends Error {
-    constructor(public code: AcceptOfferErrorCode, message: string) {
-        super(message);
-        this.name = 'AcceptOfferError';
+// A 409: an expected outcome (e.g. someone else claimed the broadcast first), not a bug.
+export class AcceptOfferError extends ConflictError {
+    constructor(code: AcceptOfferErrorCode, message: string) {
+        super(message, code);
     }
 }
 

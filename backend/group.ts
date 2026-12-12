@@ -2,6 +2,7 @@ import { getFriendIds } from './friendship.js';
 import { getGroupById, getGroupsByOwner } from './query/group-lookup.js';
 import { createGroup, addGroupMember, removeGroupMember, deleteGroup } from './update/group-update.js';
 import type { FriendGroup } from '../types.js';
+import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from './errors.js';
 
 export const createFriendGroup = async ({ name, ownerId, memberIds = [] }: {
     name: string;
@@ -9,14 +10,14 @@ export const createFriendGroup = async ({ name, ownerId, memberIds = [] }: {
     memberIds?: string[];
 }): Promise<FriendGroup> => {
     if (!name.trim()) {
-        throw new Error("Group name cannot be empty");
+        throw new BadRequestError("Group name cannot be empty");
     }
 
     if (memberIds.length > 0) {
         const friendIds = await getFriendIds(ownerId);
         const nonFriends = memberIds.filter(id => !friendIds.includes(id));
         if (nonFriends.length > 0) {
-            throw new Error("You can only add friends to a group");
+            throw new BadRequestError("You can only add friends to a group");
         }
     }
 
@@ -33,14 +34,14 @@ export const addMemberToGroup = async ({ groupId, userId, requesterId }: {
     requesterId: string;
 }): Promise<void> => {
     const group = await getGroupById({ groupId });
-    if (!group) throw new Error("Group not found");
-    if (group.ownerId !== requesterId) throw new Error("Only the group owner can add members");
+    if (!group) throw new NotFoundError("Group not found");
+    if (group.ownerId !== requesterId) throw new ForbiddenError("Only the group owner can add members");
 
     const friendIds = await getFriendIds(requesterId);
-    if (!friendIds.includes(userId)) throw new Error("You can only add friends to a group");
+    if (!friendIds.includes(userId)) throw new BadRequestError("You can only add friends to a group");
 
     const alreadyMember = group.members.some(m => m.userId === userId);
-    if (alreadyMember) throw new Error("User is already a member of this group");
+    if (alreadyMember) throw new ConflictError("User is already a member of this group");
 
     await addGroupMember({ groupId, userId });
 };
@@ -51,8 +52,8 @@ export const removeMemberFromGroup = async ({ groupId, userId, requesterId }: {
     requesterId: string;
 }): Promise<void> => {
     const group = await getGroupById({ groupId });
-    if (!group) throw new Error("Group not found");
-    if (group.ownerId !== requesterId) throw new Error("Only the group owner can remove members");
+    if (!group) throw new NotFoundError("Group not found");
+    if (group.ownerId !== requesterId) throw new ForbiddenError("Only the group owner can remove members");
 
     await removeGroupMember({ groupId, userId });
 };
@@ -62,8 +63,8 @@ export const deleteFriendGroup = async ({ groupId, requesterId }: {
     requesterId: string;
 }): Promise<void> => {
     const group = await getGroupById({ groupId });
-    if (!group) throw new Error("Group not found");
-    if (group.ownerId !== requesterId) throw new Error("Only the group owner can delete a group");
+    if (!group) throw new NotFoundError("Group not found");
+    if (group.ownerId !== requesterId) throw new ForbiddenError("Only the group owner can delete a group");
 
     await deleteGroup({ groupId });
 };
@@ -77,9 +78,9 @@ export const resolveGroupForMeeting = async ({ groupId, requesterId }: {
     requesterId: string;
 }): Promise<{ memberIds: string[]; groupName: string }> => {
     const group = await getGroupById({ groupId });
-    if (!group) throw new Error("Group not found");
-    if (group.ownerId !== requesterId) throw new Error("You can only schedule meetings for your own groups");
-    if (group.members.length === 0) throw new Error("Cannot schedule a meeting for an empty group");
+    if (!group) throw new NotFoundError("Group not found");
+    if (group.ownerId !== requesterId) throw new ForbiddenError("You can only schedule meetings for your own groups");
+    if (group.members.length === 0) throw new BadRequestError("Cannot schedule a meeting for an empty group");
 
     return {
         memberIds: group.members.map(m => m.userId),

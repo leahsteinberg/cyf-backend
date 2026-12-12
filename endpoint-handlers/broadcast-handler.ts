@@ -96,8 +96,7 @@ export const handleBroadcastNow = async (req: Request, res: Response) => {
         res.json({ success: true, userId, meeting: processedMeeting });
     } catch (error) {
         console.error("Error in broadcast now:", error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        return res.status(500).json({ error: "Internal server error", details: errorMessage });
+        return res.status(500).json({ error: "Internal server error" });
     }
 };
 
@@ -150,8 +149,7 @@ export const handleBroadcastEnd = async (req: Request, res: Response) => {
         res.json({ success: true, userId });
     } catch (error) {
         console.error("Error in broadcast end:", error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        return res.status(500).json({ error: "Internal server error", details: errorMessage });
+        return res.status(500).json({ error: "Internal server error" });
     }
 };
 
@@ -168,7 +166,6 @@ export const handleIsUserBroadcasting = async (req: Request, res: Response) => {
         res.json({ success: true, userId, isBroadcasting });
     } catch (error) {
         console.error("Error checking if user is broadcasting:", error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        return res.status(500).json({ error: "Internal server error", details: errorMessage });
+        return res.status(500).json({ error: "Internal server error" });
     }
 };

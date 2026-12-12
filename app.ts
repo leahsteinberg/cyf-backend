@@ -2,6 +2,9 @@ import {auth } from './backend/auth.js';
 import express from 'express';
 import { toNodeHandler } from "better-auth/node";
 import { attachSession } from './middleware/attach-session.js';
+import { errorHandler } from './middleware/error-handler.js';
+import { validateBody } from './middleware/validate.js';
+import * as s from './validation/schemas.js';
 import cors from 'cors';
 import { handleMe, handleSignIn, handleSignUpPhone, handleSignOut } from './endpoint-handlers/auth-handler.js';
 import { handleCreateInvite, handleInviteSignUp, handleGetSentInvites, handleGetFriendInvites, handleAcceptInvite, handleRemoveInvite } from './endpoint-handlers/invite-handler.js';
@@ -35,97 +38,102 @@ app.all("/api/auth/*splat", toNodeHandler(auth));
 app.use(express.json({ limit: '10mb' }));
 app.use('/api', attachSession);
 
+// Each POST route validates its body first (see middleware/validate.ts for report vs enforce mode).
+
 // SAMPLE ENDPOINTS
-app.post("/api/register-push", handlePush);
+app.post("/api/register-push", validateBody(s.registerPushBody), handlePush);
 
 //cron.schedule('* * * * *', handleCronRound);
 
 // AUTH ENDPOINTS
 app.get("/api/me", handleMe);
-app.post("/api/signup-phone", handleSignUpPhone);
-app.post("/api/signInEmail", handleSignIn);
+app.post("/api/signup-phone", validateBody(s.signUpPhoneBody), handleSignUpPhone);
+app.post("/api/signInEmail", validateBody(s.signInBody), handleSignIn);
 // app.post("/api/signInPhone", handleSignInPhone);
 app.post('/api/signout', handleSignOut)
 
 
 // USER ENDPOINTS
-app.post('/api/user-by-phone', handleGetUserByPhone);
-app.post('/api/get-profile', handleGetProfile);
+app.post('/api/user-by-phone', validateBody(s.userByPhoneBody), handleGetUserByPhone);
+app.post('/api/get-profile', validateBody(s.getProfileBody), handleGetProfile);
 app.delete('/api/user', handleDeleteUser);
 
 
 // INVITE ENDPOINTS
-app.post('/api/create-invite', handleCreateInvite);
-app.post('/api/sign-up-accept-invite', handleInviteSignUp);
-app.post('/api/accept-invite', handleAcceptInvite);
-app.post('/api/get-sent-invites', handleGetSentInvites);
-app.post('/api/get-friend-invites', handleGetFriendInvites);
-app.post('/api/remove-invite', handleRemoveInvite);
+app.post('/api/create-invite', validateBody(s.createInviteBody), handleCreateInvite);
+app.post('/api/sign-up-accept-invite', validateBody(s.signUpAcceptInviteBody), handleInviteSignUp);
+app.post('/api/accept-invite', validateBody(s.acceptInviteBody), handleAcceptInvite);
+app.post('/api/get-sent-invites', validateBody(s.getInvitesBody), handleGetSentInvites);
+app.post('/api/get-friend-invites', validateBody(s.getInvitesBody), handleGetFriendInvites);
+app.post('/api/remove-invite', validateBody(s.removeInviteBody), handleRemoveInvite);
 // TODO *** app.post('/api/sign-in-accept-invite, ()=>{})
 
 
 // FRIEND ENDPOINTS
-app.post('/api/get-friends', handleGetFriends);
-app.post('/api/search-users', handleSearchUsers);
-app.post('/api/send-friend-request', handleSendFriendRequest);
+app.post('/api/get-friends', validateBody(s.getFriendsBody), handleGetFriends);
+app.post('/api/search-users', validateBody(s.searchUsersBody), handleSearchUsers);
+app.post('/api/send-friend-request', validateBody(s.sendFriendRequestBody), handleSendFriendRequest);
 
 // GROUP ENDPOINTS
-app.post('/api/create-group', handleCreateGroup);
-app.post('/api/get-groups', handleGetGroups);
-app.post('/api/add-group-member', handleAddGroupMember);
-app.post('/api/remove-group-member', handleRemoveGroupMember);
-app.post('/api/delete-group', handleDeleteGroup);
+app.post('/api/create-group', validateBody(s.createGroupBody), handleCreateGroup);
+app.post('/api/get-groups', validateBody(s.getGroupsBody), handleGetGroups);
+app.post('/api/add-group-member', validateBody(s.groupMemberBody), handleAddGroupMember);
+app.post('/api/remove-group-member', validateBody(s.groupMemberBody), handleRemoveGroupMember);
+app.post('/api/delete-group', validateBody(s.deleteGroupBody), handleDeleteGroup);
 
 
 //MEETING ENDPOINTS
-app.post('/api/create-meeting', handleCreateMeeting);
-app.post('/api/create-smart-meeting', handleCreateSmartMeeting);
-app.post('/api/get-meetings', handleGetMeetings);
-app.post('/api/cancel-meeting', handleCancelMeeting);
+app.post('/api/create-meeting', validateBody(s.createMeetingBody), handleCreateMeeting);
+app.post('/api/create-smart-meeting', validateBody(s.createSmartMeetingBody), handleCreateSmartMeeting);
+app.post('/api/get-meetings', validateBody(s.getMeetingsBody), handleGetMeetings);
+app.post('/api/cancel-meeting', validateBody(s.cancelMeetingBody), handleCancelMeeting);
 
 //OFFER ENDPOINTS
-app.post('/api/get-offers', handleGetOffers);
-app.post('/api/accept-offer', handleAcceptOffer);
-app.post('/api/reject-offer', handleRejectOffer);
+app.post('/api/get-offers', validateBody(s.getOffersBody), handleGetOffers);
+app.post('/api/accept-offer', validateBody(s.offerActionBody), handleAcceptOffer);
+app.post('/api/reject-offer', validateBody(s.offerActionBody), handleRejectOffer);
 
 //BROADCAST ENDPOINTS
-app.post('/api/broadcast-now', handleBroadcastNow);
-app.post('/api/broadcast-end', handleBroadcastEnd);
-app.post('/api/is-user-broadcasting', handleIsUserBroadcasting);
+app.post('/api/broadcast-now', validateBody(s.broadcastNowBody), handleBroadcastNow);
+app.post('/api/broadcast-end', validateBody(s.broadcastUserBody), handleBroadcastEnd);
+app.post('/api/is-user-broadcasting', validateBody(s.broadcastUserBody), handleIsUserBroadcasting);
 
 //CALL TRACKING ENDPOINTS
-app.post('/api/calls/start', handleCallStart);
-app.post('/api/calls/end', handleCallEnd);
-app.post('/api/calls/error', handleCallError);
+app.post('/api/calls/start', validateBody(s.callStartBody), handleCallStart);
+app.post('/api/calls/end', validateBody(s.callEndBody), handleCallEnd);
+app.post('/api/calls/error', validateBody(s.callErrorBody), handleCallError);
 
 //USER SIGNAL ENDPOINTS
-app.post('/api/get-user-signals', handleGetUserSignals);
-app.post('/api/add-user-signal', handleAddUserSignal);
-app.post('/api/remove-user-signal', handleRemoveUserSignal);
+app.post('/api/get-user-signals', validateBody(s.getUserSignalsBody), handleGetUserSignals);
+app.post('/api/add-user-signal', validateBody(s.addUserSignalBody), handleAddUserSignal);
+app.post('/api/remove-user-signal', validateBody(s.removeUserSignalBody), handleRemoveUserSignal);
 
 //SUGGESTION ENDPOINTS
-app.post('/api/accept-suggestion', handleAcceptSuggestion);
-app.post('/api/dismiss-suggestion', handleDismissSuggestion);
-app.post('/api/create-suggestion', handleCreateSuggestion);
+app.post('/api/accept-suggestion', validateBody(s.acceptSuggestionBody), handleAcceptSuggestion);
+app.post('/api/dismiss-suggestion', validateBody(s.dismissSuggestionBody), handleDismissSuggestion);
+app.post('/api/create-suggestion', validateBody(s.createSuggestionBody), handleCreateSuggestion);
 app.get('/api/create-sample-suggestion', handleCreateSampleSuggestion);
 app.get('/api/generate-suggestions', handleGenerateSuggestions);
-app.post('/api/suggest-new-time', handleSuggestNewTime);
+app.post('/api/suggest-new-time', validateBody(s.suggestNewTimeBody), handleSuggestNewTime);
 
 app.get('/api/simulate-cron-round', handleCronRound)
 
 //AVATAR ENDPOINTS
-app.post('/api/upload-avatar', handleUploadAvatar);
-app.post('/api/get-avatar', handleGetAvatar);
+app.post('/api/upload-avatar', validateBody(s.uploadAvatarBody), handleUploadAvatar);
+app.post('/api/get-avatar', validateBody(s.getAvatarBody), handleGetAvatar);
 
 //MEETING CONTENT ENDPOINTS
-app.post('/api/upload-meeting-photo', handleUploadMeetingPhoto);
-app.post('/api/delete-meeting-photo', handleDeleteMeetingPhoto);
-app.post('/api/update-meeting-meta', handleUpdateMeetingMeta);
+app.post('/api/upload-meeting-photo', validateBody(s.uploadMeetingPhotoBody), handleUploadMeetingPhoto);
+app.post('/api/delete-meeting-photo', validateBody(s.deleteMeetingPhotoBody), handleDeleteMeetingPhoto);
+app.post('/api/update-meeting-meta', validateBody(s.updateMeetingMetaBody), handleUpdateMeetingMeta);
 
 app.get('/', (req, res) => {
   console.log("client IP address", req.ip)
   res.send('{"message": "Hello World! from port 3000!"}');// TODO - switch to res.json()?
 });
+
+// Must come after every route: turns thrown errors into responses.
+app.use(errorHandler);
 
 app.listen(port, () => {
   console.log(`Express app listening at http://localhost:${port}`);

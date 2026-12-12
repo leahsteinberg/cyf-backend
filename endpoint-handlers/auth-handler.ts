@@ -4,81 +4,55 @@ import type { Request, Response } from 'express';
 import { fromNodeHeaders } from "better-auth/node";
 import { createUser } from '../backend/user.js';
 import { validateUsername } from '../backend/username-validation.js';
+import { BadRequestError } from '../backend/errors.js';
+
+// No try/catch in these handlers: better-auth throws APIError with a proper status and
+// a user-facing message (e.g. 401 "Invalid email or password"), and the error
+// middleware passes those through to the client.
 
 export const handleSignIn = async (req: Request, res: Response) => {
-    console.log("sign in - ", req.body.email)
-    try {
-        const session = await auth.api.signInEmail({
-            body: {
-              email: req.body.email,
-              password: req.body.password,
-              rememberMe: true,
-            },
-            headers: fromNodeHeaders(req.headers),
-          });
+    const session = await auth.api.signInEmail({
+        body: {
+          email: req.body.email,
+          password: req.body.password,
+          rememberMe: true,
+        },
+        headers: fromNodeHeaders(req.headers),
+      });
 
-        return res.json(session);
-    } catch (error) {
-        console.error("Error in sign in:", error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        return res.status(500).json({ error: "Internal server error", details: errorMessage });
-    }
+    return res.json(session);
 };
 
 export const handleSignOut = async (req: Request, res: Response) => {
-  console.log("sign out!!!", req.body);
-
-  try {
-    const result = await auth.api.signOut({
+    await auth.api.signOut({
       headers: fromNodeHeaders(req.headers),
     });
 
-    console.log("sign out successful:", result);
     return res.json({
       success: true,
       message: "Signed out successfully"
     });
-  } catch (error) {
-    console.error("Error signing out:", error);
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return res.status(500).json({
-      error: "Internal server error",
-      details: errorMessage
-    });
-  }
 }
 
 export const handleMe = async (req: Request, res: Response) => {
-    try {
-        const session = await auth.api.getSession({
-            headers: fromNodeHeaders(req.headers),
-            });
-        return res.json(session);
-    } catch (error) {
-        console.error("Error getting session:", error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        return res.status(500).json({ error: "Internal server error", details: errorMessage });
-    }
+    const session = await auth.api.getSession({
+        headers: fromNodeHeaders(req.headers),
+        });
+    return res.json(session);
 };
 
 export const handleSignUpPhone = async (req: Request, res: Response) => {
-    console.log("Sign Up Phone Endpoint", req.body);
-    try {
-        const { email, phoneNumber, name, password, username } = req.body;
+    // Never log the body here: it contains the password.
+    const { email, phoneNumber, name, password, username } = req.body;
 
-        const validation = validateUsername(username);
-        if (!validation.valid) {
-            return res.status(400).json({ error: validation.error });
-        }
-
-        const user = await createUser({ email, phoneNumber, name, password, username });
-        console.log("user is", user)
-        return res.json(user);
-    } catch (error) {
-        console.error("Error signing up:", error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        return res.status(500).json({ error: "Internal server error", details: errorMessage });
+    const validation = validateUsername(username);
+    if (!validation.valid) {
+        throw new BadRequestError(validation.error);
     }
+
+    const user = await createUser({ email, phoneNumber, name, password, username });
+    console.log("[auth] signed up user", user.user.id);
+    return res.json(user);
 };
 
 // export const handleSignInPhone = async (req: Request, res: Response) => {

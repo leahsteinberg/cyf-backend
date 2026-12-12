@@ -141,10 +141,6 @@ export const handleSuggestNewTime = async (req: Request, res: Response) => {
         });
     } catch (error) {
         console.error('Error suggesting new time:', error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        return res.status(500).json({
-            error: 'Failed to suggest new time',
-            details: errorMessage,
-        });
+        return res.status(500).json({ error: 'Failed to suggest new time' });
     }
 };

@@ -106,11 +106,7 @@ export const handleAcceptSuggestion = async (req: Request, res: Response) => {
         });
     } catch (error) {
         console.error("Error accepting suggestion:", error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        return res.status(500).json({
-            error: "Failed to accept suggestion",
-            details: errorMessage
-        });
+        return res.status(500).json({ error: "Failed to accept suggestion" });
     }
 };
 
@@ -155,11 +151,7 @@ export const handleDismissSuggestion = async (req: Request, res: Response) => {
         });
     } catch (error) {
         console.error("Error dismissing suggestion:", error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        return res.status(500).json({
-            error: "Failed to dismiss suggestion",
-            details: errorMessage
-        });
+        return res.status(500).json({ error: "Failed to dismiss suggestion" });
     }
 };
 
@@ -225,11 +217,7 @@ export const handleCreateSuggestion = async (req: Request, res: Response) => {
         res.json({});
     } catch (error) {
         console.error("Error creating suggestion:", error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        return res.status(500).json({
-            error: "Failed to create suggestion",
-            details: errorMessage
-        });
+        return res.status(500).json({ error: "Failed to create suggestion" });
     }
 };
 
@@ -261,10 +249,6 @@ export const handleCreateSampleSuggestion = async (req: Request, res: Response) 
         res.json({});
     } catch (error) {
         console.error("Error creating suggestion:", error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        return res.status(500).json({
-            error: "Failed to create suggestion",
-            details: errorMessage
-        });
+        return res.status(500).json({ error: "Failed to create suggestion" });
     }
 };

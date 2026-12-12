@@ -32,8 +32,8 @@ export const handleSearchUsers = async (req: Request, res: Response) => {
 
     return res.json(results);
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return res.status(500).json({ error: 'Search failed', details: errorMessage });
+    console.error('Error searching users:', error);
+    return res.status(500).json({ error: 'Search failed' });
   }
 };
 
@@ -68,8 +68,8 @@ export const handleSendFriendRequest = async (req: Request, res: Response) => {
         : 'A friend request has already been sent to this user'
       });
     }
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return res.status(500).json({ error: 'Failed to send friend request', details: errorMessage });
+    console.error('Error sending friend request:', error);
+    return res.status(500).json({ error: 'Failed to send friend request' });
   }
 };
 

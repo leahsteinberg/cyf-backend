@@ -44,11 +44,7 @@ export const handleCallStart = async (req: Request, res: Response) => {
     });
   } catch (error) {
     console.error("Error logging call start:", error);
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return res.status(500).json({
-      error: "Failed to log call start",
-      details: errorMessage
-    });
+    return res.status(500).json({ error: "Failed to log call start" });
   }
 };
 
@@ -98,11 +94,7 @@ export const handleCallEnd = async (req: Request, res: Response) => {
     });
   } catch (error) {
     console.error("Error logging call end:", error);
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return res.status(500).json({
-      error: "Failed to log call end",
-      details: errorMessage
-    });
+    return res.status(500).json({ error: "Failed to log call end" });
   }
 };
 
@@ -152,10 +144,6 @@ export const handleCallError = async (req: Request, res: Response) => {
     });
   } catch (error) {
     console.error("Error logging call error:", error);
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return res.status(500).json({
-      error: "Failed to log call error",
-      details: errorMessage
-    });
+    return res.status(500).json({ error: "Failed to log call error" });
   }
 };

@@ -26,8 +26,7 @@ export const handleDeleteUser = async (req: Request, res: Response) => {
     return res.json({ success: true });
   } catch (error) {
     console.error('Error deleting user:', error);
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return res.status(500).json({ error: 'Failed to delete account', details: errorMessage });
+    return res.status(500).json({ error: 'Failed to delete account' });
   }
 };
 
@@ -46,7 +45,6 @@ export const handleGetProfile = async (req: Request, res: Response) => {
     return res.json(user);
   } catch (error) {
     console.error("Error getting profile:", error);
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return res.status(500).json({ error: "Failed to get profile", details: errorMessage });
+    return res.status(500).json({ error: "Failed to get profile" });
   }
 };

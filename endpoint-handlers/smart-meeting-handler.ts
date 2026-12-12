@@ -178,7 +178,6 @@ export const handleCreateSmartMeeting = async (req: Request, res: Response) => {
 
     } catch (error) {
         console.error('Error creating smart meeting:', error);
-        const message = error instanceof Error ? error.message : String(error);
-        return res.status(500).json({ error: 'Failed to create meeting', details: message });
+        return res.status(500).json({ error: 'Failed to create meeting' });
     }
 };

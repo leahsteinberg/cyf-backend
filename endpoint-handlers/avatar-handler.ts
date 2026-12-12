@@ -16,8 +16,7 @@ export const handleUploadAvatar = async (req: Request, res: Response) => {
         res.json({ success: true, avatarUrl: result.url });
     } catch (error) {
         console.error("Error uploading avatar:", error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        return res.status(500).json({ error: "Failed to upload avatar", details: errorMessage });
+        return res.status(500).json({ error: "Failed to upload avatar" });
     }
 };
 
@@ -34,7 +33,6 @@ export const handleGetAvatar = async (req: Request, res: Response) => {
         res.json({ success: true, url });
     } catch (error) {
         console.error("Error getting avatar:", error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        return res.status(500).json({ error: "Failed to get avatar", details: errorMessage });
+        return res.status(500).json({ error: "Failed to get avatar" });
     }
 };

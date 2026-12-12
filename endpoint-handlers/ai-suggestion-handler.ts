@@ -36,10 +36,6 @@ export const handleGenerateSuggestions = async (req: Request, res: Response) => 
 
   } catch (error) {
     console.error('Error generating suggestions:', error);
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return res.status(500).json({
-      error: 'Failed to generate suggestions!!!!!',
-      details: errorMessage
-    });
+    return res.status(500).json({ error: 'Failed to generate suggestions' });
   }
 };

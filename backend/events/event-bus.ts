@@ -28,7 +28,17 @@ class EventBus extends EventEmitter {
         eventType: T,
         handler: (event: Extract<AppEvent, { type: T }>) => void | Promise<void>
     ): this {
-        return super.on(eventType, handler);
+        // EventEmitter doesn't await listeners, so a rejected promise from an async
+        // handler would become an unhandled rejection, which crashes Node. Side effects
+        // (push, analytics) must never take the server down, so contain failures here.
+        const safeHandler = async (event: Extract<AppEvent, { type: T }>) => {
+            try {
+                await handler(event);
+            } catch (error) {
+                console.error(`[EventBus] Handler for ${eventType} failed:`, error);
+            }
+        };
+        return super.on(eventType, safeHandler);
     }
 }
 

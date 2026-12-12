@@ -36,7 +36,6 @@ export const handlePush = async (req: Request, res: Response) => {
         });
     } catch (error) {
         console.error("Error in push registration:", error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        return res.status(500).json({ error: "Internal server error", details: errorMessage });
+        return res.status(500).json({ error: "Internal server error" });
     }
 }

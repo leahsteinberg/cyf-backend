@@ -7,6 +7,10 @@ import {
     deleteFriendGroup,
 } from '../backend/group.js';
 
+// No try/catch: backend/group.ts throws typed errors (NotFound, Forbidden, BadRequest,
+// Conflict) that the error middleware turns into the right status and message.
+// Anything unexpected becomes a generic 500.
+
 export const handleCreateGroup = async (req: Request, res: Response) => {
     const { userId, name, memberIds = [] } = req.body;
 
@@ -14,13 +18,8 @@ export const handleCreateGroup = async (req: Request, res: Response) => {
         return res.status(400).json({ error: "userId and name are required" });
     }
 
-    try {
-        const group = await createFriendGroup({ name, ownerId: userId, memberIds });
-        res.json(group);
-    } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        res.status(400).json({ error: message });
-    }
+    const group = await createFriendGroup({ name, ownerId: userId, memberIds });
+    res.json(group);
 };
 
 export const handleGetGroups = async (req: Request, res: Response) => {
@@ -30,13 +29,8 @@ export const handleGetGroups = async (req: Request, res: Response) => {
         return res.status(400).json({ error: "userId is required" });
     }
 
-    try {
-        const groups = await getMyGroups({ userId });
-        res.json(groups);
-    } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        res.status(500).json({ error: message });
-    }
+    const groups = await getMyGroups({ userId });
+    res.json(groups);
 };
 
 export const handleAddGroupMember = async (req: Request, res: Response) => {
@@ -46,13 +40,8 @@ export const handleAddGroupMember = async (req: Request, res: Response) => {
         return res.status(400).json({ error: "requesterId, groupId, and userId are required" });
     }
 
-    try {
-        await addMemberToGroup({ groupId, userId, requesterId });
-        res.json({ success: true });
-    } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        res.status(400).json({ error: message });
-    }
+    await addMemberToGroup({ groupId, userId, requesterId });
+    res.json({ success: true });
 };
 
 export const handleRemoveGroupMember = async (req: Request, res: Response) => {
@@ -62,13 +51,8 @@ export const handleRemoveGroupMember = async (req: Request, res: Response) => {
         return res.status(400).json({ error: "requesterId, groupId, and userId are required" });
     }
 
-    try {
-        await removeMemberFromGroup({ groupId, userId, requesterId });
-        res.json({ success: true });
-    } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        res.status(400).json({ error: message });
-    }
+    await removeMemberFromGroup({ groupId, userId, requesterId });
+    res.json({ success: true });
 };
 
 export const handleDeleteGroup = async (req: Request, res: Response) => {
@@ -78,11 +62,6 @@ export const handleDeleteGroup = async (req: Request, res: Response) => {
         return res.status(400).json({ error: "requesterId and groupId are required" });
     }
 
-    try {
-        await deleteFriendGroup({ groupId, requesterId });
-        res.json({ success: true });
-    } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        res.status(400).json({ error: message });
-    }
+    await deleteFriendGroup({ groupId, requesterId });
+    res.json({ success: true });
 };

@@ -1,5 +1,6 @@
 import { WALK_PATTERN_SIGNAL_TYPE, type SignalPayloadMap, type SignalType, type UserSignal } from "../../types.js"
 import { prisma } from "../auth.js"
+import { ForbiddenError } from "../errors.js"
 
 export const addSignalForUser = async <T extends SignalType>(
     {userId, signalType, payload, startsAt, endsAt}: {
@@ -35,7 +36,7 @@ export const removeSignalForUser = async (
     }
 
     if (signal.userId !== userId) {
-        throw new Error('Unauthorized: Signal does not belong to user');
+        throw new ForbiddenError('Signal does not belong to user');
     }
 
     const deletedSignal = await prisma.userSignal.delete({

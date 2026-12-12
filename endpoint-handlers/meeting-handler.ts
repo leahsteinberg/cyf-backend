@@ -91,8 +91,7 @@ export const handleCreateMeeting = async (req: Request, res: Response) => {
     res.json(meeting)
   } catch (error) {
     console.error("Error creating meeting:", error);
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return res.status(500).json({ error: "Failed to create meeting", details: errorMessage });
+    return res.status(500).json({ error: "Failed to create meeting" });
   }
 }
 

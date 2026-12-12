@@ -18,8 +18,7 @@ export const handleUploadMeetingPhoto = async (req: Request, res: Response) => {
         res.json({ success: true, photoUrl: result.url });
     } catch (error) {
         console.error("Error uploading meeting photo:", error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        return res.status(500).json({ error: "Failed to upload meeting photo", details: errorMessage });
+        return res.status(500).json({ error: "Failed to upload meeting photo" });
     }
 };
 
@@ -37,8 +36,7 @@ export const handleDeleteMeetingPhoto = async (req: Request, res: Response) => {
         res.json({ success: true });
     } catch (error) {
         console.error("Error deleting meeting photo:", error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        return res.status(500).json({ error: "Failed to delete meeting photo", details: errorMessage });
+        return res.status(500).json({ error: "Failed to delete meeting photo" });
     }
 };
 
@@ -60,7 +58,6 @@ export const handleUpdateMeetingMeta = async (req: Request, res: Response) => {
         res.json({ success: true, title: updated.title, textContent: updated.textContent, intentLabel: updated.intentLabel });
     } catch (error) {
         console.error("Error updating meeting meta:", error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        return res.status(500).json({ error: "Failed to update meeting", details: errorMessage });
+        return res.status(500).json({ error: "Failed to update meeting" });
     }
 };
