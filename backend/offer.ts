@@ -1,10 +1,10 @@
 import { pickFriendIdToOffer } from './friendship.js';
 import { isTimePast } from './utils.js';
-import { OPEN_OFFER_STATE, ACCEPTED_MEETING_STATE, type Offer } from '../types.js';
+import { OPEN_OFFER_STATE, ACCEPTED_OFFER_STATE, EXPIRED_OFFER_STATE, ACCEPTED_MEETING_STATE, SEARCHING_MEETING_STATE, type Meeting, type Offer } from '../types.js';
+import { prisma } from './auth.js';
 import { getOfferById, getMeetingOffers } from './query/offer-lookup.js';
-import { setOfferAccepted, setOfferExpired, setOfferRejected } from './update/offer-update.js';
-import { setMeetingAcceptors, updateMeetingState } from './update/meeting-update.js';
-import { getMeetingById, getUserFromMeetingId } from './query/meeting-lookup.js';
+import { setOfferExpired, setOfferRejected } from './update/offer-update.js';
+import { getUserFromMeetingId } from './query/meeting-lookup.js';
 import { eventBus, EVENT_TYPES } from './events/index.js';
 import { getUserContextInfo } from './query/user-lookup.js';
 
@@ -12,59 +12,76 @@ import { getUserContextInfo } from './query/user-lookup.js';
 export { createOffer, setOfferExpired } from './update/offer-update.js';
 export { getOffersForUser, getOfferById, getMeetingOffers } from './query/offer-lookup.js';
 
+export type AcceptOfferErrorCode = 'OFFER_NOT_AVAILABLE' | 'MEETING_NOT_AVAILABLE';
+
+export class AcceptOfferError extends Error {
+    constructor(public code: AcceptOfferErrorCode, message: string) {
+        super(message);
+        this.name = 'AcceptOfferError';
+    }
+}
+
+/**
+ * Accepts an offer. Safe against concurrent accepts (e.g. two friends claiming the
+ * same broadcast at once): every write is conditional and they all run in one
+ * transaction, so a request that loses the race fails cleanly and changes nothing.
+ */
 export const acceptOffer = async ({ userId, offerId }
     : { userId: string, offerId: string }): Promise<Offer> => {
-    const offer = await getOfferById({offerId});
-    if (!offer) {
-        throw new Error("Could not find valid offer");
-    }
 
-    const meetingId = offer.meetingId;
-    const meeting = await getMeetingById({ meetingId });
-    if (!meeting) {
-        throw new Error("Could not find meeting for offer");
-    }
+    const { acceptedOffer, meeting } = await prisma.$transaction(async (tx) => {
+        // 1. Claim the offer. Only succeeds if it is still OPEN and was offered to this user.
+        const claimed = await tx.offer.updateMany({
+            where: { id: offerId, userOfferedId: userId, offerState: OPEN_OFFER_STATE },
+            data: { offerState: ACCEPTED_OFFER_STATE },
+        });
+        if (claimed.count === 0) {
+            throw new AcceptOfferError('OFFER_NOT_AVAILABLE', 'This offer is no longer available.');
+        }
+        const acceptedOffer = await tx.offer.findUniqueOrThrow({ where: { id: offerId } });
 
-    // Check if user already accepted (prevent duplicates)
-    if (meeting.acceptedUserIds.includes(userId)) {
-        throw new Error("User has already accepted this meeting");
-    }
+        // 2. Join the meeting in a single atomic statement. The WHERE clause re-checks,
+        //    at write time, that the meeting is still joinable, has room, and that this
+        //    user hasn't already joined. Concurrent requests can't both pass it for the
+        //    last slot, because Postgres serializes updates to the same row.
+        const joined = await tx.$queryRaw<Meeting[]>`
+            UPDATE "meeting"
+            SET "acceptedUserIds" = array_append("acceptedUserIds", ${userId}),
+                "acceptedUserId" = ${userId}
+            WHERE "id" = ${acceptedOffer.meetingId}
+              AND "meetingState" IN ('SEARCHING', 'ACCEPTED')
+              AND cardinality("acceptedUserIds") < "maxParticipants"
+              AND NOT (${userId} = ANY("acceptedUserIds"))
+            RETURNING *`;
+        const meeting = joined[0];
+        if (!meeting) {
+            // Throwing rolls back step 1, so the offer stays OPEN.
+            throw new AcceptOfferError('MEETING_NOT_AVAILABLE', 'This meeting is no longer available.');
+        }
 
-    // Check if maxParticipants already reached
-    if (meeting.acceptedUserIds.length >= meeting.maxParticipants) {
-        throw new Error("Meeting has reached maximum participants");
-    }
+        // 3. SEARCHING -> ACCEPTED once enough people have joined.
+        if (meeting.meetingState === SEARCHING_MEETING_STATE
+            && meeting.acceptedUserIds.length >= meeting.minParticipants) {
+            await tx.meeting.update({
+                where: { id: meeting.id },
+                data: { meetingState: ACCEPTED_MEETING_STATE },
+            });
+        }
 
-    // Set offer to ACCEPTED
-    const acceptedOffer = await setOfferAccepted({ offerId });
+        // 4. If the meeting is now full, nobody else can accept: expire the remaining offers.
+        if (meeting.acceptedUserIds.length >= meeting.maxParticipants) {
+            await tx.offer.updateMany({
+                where: { meetingId: meeting.id, offerState: OPEN_OFFER_STATE },
+                data: { offerState: EXPIRED_OFFER_STATE },
+            });
+        }
 
-    // Add user to acceptedUserIds array (also updates acceptedUserId for backward compat)
-    await setMeetingAcceptors({ meetingId, userId });
+        return { acceptedOffer: acceptedOffer as Offer, meeting };
+    });
 
-    // Refresh meeting to get updated acceptedUserIds
-    const updatedMeeting = await getMeetingById({ meetingId });
-    console.log("accept offer - updated meeting:", updatedMeeting);
-    if (!updatedMeeting) {
-        throw new Error("Failed to retrieve updated meeting");
-    }
-    console.log("these have accepted", updatedMeeting.acceptedUserIds);
+    const meetingId = meeting.id;
 
-
-    // Check if we should transition to ACCEPTED state
-    if (updatedMeeting.acceptedUserIds.length >= updatedMeeting.minParticipants &&
-        meeting.meetingState !== ACCEPTED_MEETING_STATE) {
-            
-        // Transition to ACCEPTED (first acceptance when min=1)
-        await updateMeetingState(meeting, ACCEPTED_MEETING_STATE, null);
-    }
-
-    // Check if we've reached maxParticipants - expire remaining offers
-    if (updatedMeeting.acceptedUserIds.length >= updatedMeeting.maxParticipants) {
-        const offers = await getMeetingOffers({ meetingId });
-        const openOffers = offers.filter(o => o.offerState === OPEN_OFFER_STATE);
-        await setOffersExpired(openOffers);
-    }
-
+    // Side effects run only after the transaction commits.
     // Emit event to notify meeting creator
     const acceptingUser = await getUserContextInfo({ userId });
     eventBus.emitEvent({

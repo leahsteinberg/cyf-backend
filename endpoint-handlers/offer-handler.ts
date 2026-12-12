@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { acceptOffer, getMeetingOffers, getOfferById, getOffersForUser } from '../backend/offer.js';
+import { acceptOffer, AcceptOfferError, getMeetingOffers, getOfferById, getOffersForUser } from '../backend/offer.js';
 import { getMeetingById } from '../backend/query/meeting-lookup.js';
 import { setOfferRejected } from '../backend/update/offer-update.js';
 import { ACCEPTED_OFFER_STATE, isBroadcastMeeting, OPEN_OFFER_STATE, REJECTED_MEETING_STATE, SEARCHING_MEETING_STATE } from '../types.js';
@@ -51,21 +51,17 @@ export const handleAcceptOffer = async (req: Request, res: Response) => {
   }
 
   try {
-    const offer = await getOfferById({offerId})
-    if (!offer) {
-      throw new Error("Cannot find offer")
-    }
-    if (offer.offerState !== OPEN_OFFER_STATE ) {
-      throw new Error("Cannot accept an offer that is not open")
-    }
-
-    // acceptOffer now handles state transitions and expiring offers based on participant counts
+    // acceptOffer validates atomically (offer open + offered to this user, meeting joinable)
     const acceptedOffer = await acceptOffer({userId, offerId});
 
     res.json(acceptedOffer);
   } catch (error) {
+    if (error instanceof AcceptOfferError) {
+      // Expected outcome, e.g. someone else claimed the broadcast first.
+      return res.status(409).json({ error: error.message, code: error.code });
+    }
     console.error("Error accepting offer:", error);
-    res.status(500).json({ error: `Internal server error attempting to accept meeting. Error: ${error}` });
+    res.status(500).json({ error: "Internal server error attempting to accept meeting." });
   }
 
 }
