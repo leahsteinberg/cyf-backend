@@ -4,9 +4,6 @@ import { AI_CONFIG } from '../backend/config/ai-config.js';
 
 export const handleGenerateSuggestions = async (req: Request, res: Response) => {
   const { userId } = req.body;
-  //const userId = '8rvMiW2HudmXAOIHOfsNKo68BpEMKkzv';
-  console.log("env is", process.env, {userId});
-  console.log("AI COFIG IS -", AI_CONFIG)
 
   if (!userId) {
     return res.status(400).json({ error: 'userId is required' });

@@ -4,6 +4,7 @@ import { PrismaClient } from "../generated/prisma/client.js";
 import { phoneNumber } from "better-auth/plugins"
 import { username } from "better-auth/plugins"
 import { emailOTP } from "better-auth/plugins"
+import { bearer } from "better-auth/plugins"
 import { sendOTPEmail } from "./email/send-email.js"
 
 export const prisma = new PrismaClient();
@@ -15,7 +16,10 @@ export const auth = betterAuth({
         emailAndPassword: {
         enabled: true,
     },
-    plugins: [ 
+    plugins: [
+        // Lets native clients authenticate with `Authorization: Bearer <session token>`
+        // (the `token` returned by sign-in/sign-up) instead of cookies.
+        bearer(),
         phoneNumber({  
             sendOTP: ({ phoneNumber, code }, request) => {} 
         }),

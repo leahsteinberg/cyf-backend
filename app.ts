@@ -1,6 +1,7 @@
 import {auth } from './backend/auth.js';
 import express from 'express';
 import { toNodeHandler } from "better-auth/node";
+import { attachSession } from './middleware/attach-session.js';
 import cors from 'cors';
 import { handleMe, handleSignIn, handleSignUpPhone, handleSignOut } from './endpoint-handlers/auth-handler.js';
 import { handleCreateInvite, handleInviteSignUp, handleGetSentInvites, handleGetFriendInvites, handleAcceptInvite, handleRemoveInvite } from './endpoint-handlers/invite-handler.js';
@@ -32,6 +33,7 @@ app.use(cors({
 }));
 app.all("/api/auth/*splat", toNodeHandler(auth));
 app.use(express.json({ limit: '10mb' }));
+app.use('/api', attachSession);
 
 // SAMPLE ENDPOINTS
 app.post("/api/register-push", handlePush);
