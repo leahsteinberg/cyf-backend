@@ -4,6 +4,7 @@
  * Simple mocks that capture what handlers do without real HTTP.
  */
 
+import { jest } from '@jest/globals';
 import type { Request, Response } from 'express';
 
 /**

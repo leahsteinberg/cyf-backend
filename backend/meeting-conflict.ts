@@ -14,10 +14,12 @@ import {
 /**
  * Checks if a meeting time conflicts with user's existing meetings
  *
- * Excludes from conflict checking:
+ * Only confirmed time blocks the calendar. Excludes from conflict checking:
  * - PAST meetings (already happened)
  * - DRAFT meetings (not yet activated)
  * - DISMISSED meetings (user dismissed the suggestion)
+ * - SEARCHING meetings (pending invites nobody has accepted yet)
+ * - REJECTED and CANCELED meetings (won't happen)
  * - BROADCAST meetings (IMMEDIATE - any target type, don't block calendar)
  * - UNKNOWN time meetings (no set time yet)
  *

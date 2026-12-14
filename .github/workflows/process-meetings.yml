@@ -1,0 +1,33 @@
+name: Process meetings (cleanup job)
+
+# Calls the backend's cleanup endpoint on a schedule. It moves expired SEARCHING
+# meetings to PAST and expires their offers. Safe to run any number of times.
+#
+# Setup (repo Settings → Secrets and variables → Actions):
+#   secret   CRON_SECRET   same value as CRON_SECRET in Render's environment
+#   variable BACKEND_URL   optional, defaults to https://cyf-backend.onrender.com
+
+on:
+  schedule:
+    - cron: '*/15 * * * *' # every 15 minutes (GitHub may start runs a few minutes late)
+  workflow_dispatch: {} # "Run workflow" button for manual runs
+
+concurrency:
+  group: process-meetings
+  cancel-in-progress: false
+
+jobs:
+  process-meetings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call cleanup endpoint
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          BACKEND_URL: ${{ vars.BACKEND_URL || 'https://cyf-backend.onrender.com' }}
+        run: |
+          # --retry covers a sleeping Render instance taking a while to wake up.
+          curl --fail-with-body --silent --show-error \
+            --retry 3 --retry-delay 20 --retry-all-errors --max-time 120 \
+            -X POST "$BACKEND_URL/api/cron/process-meetings" \
+            -H "Authorization: Bearer $CRON_SECRET"

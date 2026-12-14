@@ -8,7 +8,7 @@
     "test:coverage": "NODE_OPTIONS='--experimental-vm-modules' jest --coverage",
     "queries": "node ./queries.ts",
     "caching": "ts-node ./caching.ts",
-    "build": "npm install && tsc || true && cp -r ./generated ./dist",
+    "build": "npm install && tsc && cp -r ./generated ./dist",
     "start": "node ./dist/app.js"
   },
   "keywords": [],

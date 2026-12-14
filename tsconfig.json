@@ -22,7 +22,9 @@
 
     // Stricter Typechecking Options
     "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
+    // Off: better-auth's types aren't written for it, so it produced errors inside the
+    // library's own plugin types. `strict` still covers the important checks.
+    "exactOptionalPropertyTypes": false,
 
     // Style Options
     // "noImplicitReturns": true,
@@ -42,5 +44,8 @@
     "skipLibCheck": true,
     //"allowImportingTsExtensions": true
 
-  }
+  },
+  // Setting "exclude" replaces TypeScript's defaults, so node_modules and dist are listed too.
+  // prisma/prisma.config.ts: unused leftover (Prisma doesn't load it from prisma/), kept by choice.
+  "exclude": ["node_modules", "dist", "prisma/prisma.config.ts"]
 }

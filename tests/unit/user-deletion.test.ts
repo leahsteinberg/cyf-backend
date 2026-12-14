@@ -39,7 +39,7 @@ const mockPrisma = {
   $transaction: jest.fn((cb: (tx: typeof mockTx) => Promise<void>) => cb(mockTx)),
 };
 
-const mockGetSession = jest.fn();
+const mockGetSession = jest.fn<() => Promise<unknown>>();
 
 jest.unstable_mockModule('../../backend/auth.js', () => ({
   auth: { api: { getSession: mockGetSession } },

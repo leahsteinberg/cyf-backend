@@ -44,4 +44,4 @@ The client lives at `../call-your-friends` (React Native + Expo, Redux Toolkit /
 ## Conventions
 
 - ESM: relative imports use the `.js` extension even for `.ts` files.
-- The scheduled cron job is currently disabled in `app.ts`; `GET /api/simulate-cron-round` runs one round manually.
+- Background cleanup: `POST /api/cron/process-meetings` (needs `Authorization: Bearer $CRON_SECRET`) moves expired meetings to PAST and expires their offers. A GitHub Actions workflow (`.github/workflows/process-meetings.yml`) calls it every 15 minutes. Reads and accepts check `expiresAt` themselves, so correctness never depends on the job having run.

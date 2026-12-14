@@ -25,7 +25,7 @@ describe('Meeting Conflict Detection', () => {
       const existingMeeting = createMockMeeting({
         scheduledFor: hour(0),  // 2pm
         scheduledEnd: hour(2),  // 4pm
-        meetingState: 'SEARCHING',
+        meetingState: 'ACCEPTED',
       });
 
       const result = findMeetingTimeConflict({
@@ -45,7 +45,7 @@ describe('Meeting Conflict Detection', () => {
       const existingMeeting = createMockMeeting({
         scheduledFor: hour(0),  // 2pm
         scheduledEnd: hour(2),  // 4pm
-        meetingState: 'SEARCHING',
+        meetingState: 'ACCEPTED',
       });
 
       const result = findMeetingTimeConflict({
@@ -64,7 +64,7 @@ describe('Meeting Conflict Detection', () => {
       const existingMeeting = createMockMeeting({
         scheduledFor: hour(0),  // 2pm
         scheduledEnd: hour(1),  // 3pm
-        meetingState: 'SEARCHING',
+        meetingState: 'ACCEPTED',
       });
 
       const result = findMeetingTimeConflict({
@@ -83,7 +83,7 @@ describe('Meeting Conflict Detection', () => {
       const existingMeeting = createMockMeeting({
         scheduledFor: hour(-1), // 1pm
         scheduledEnd: hour(3),  // 5pm
-        meetingState: 'SEARCHING',
+        meetingState: 'ACCEPTED',
       });
 
       const result = findMeetingTimeConflict({
@@ -102,7 +102,7 @@ describe('Meeting Conflict Detection', () => {
       const existingMeeting = createMockMeeting({
         scheduledFor: hour(0),  // 2pm
         scheduledEnd: hour(1),  // 3pm
-        meetingState: 'SEARCHING',
+        meetingState: 'ACCEPTED',
       });
 
       const result = findMeetingTimeConflict({
@@ -121,7 +121,7 @@ describe('Meeting Conflict Detection', () => {
       const existingMeeting = createMockMeeting({
         scheduledFor: hour(0),  // 2pm
         scheduledEnd: hour(1),  // 3pm
-        meetingState: 'SEARCHING',
+        meetingState: 'ACCEPTED',
       });
 
       const result = findMeetingTimeConflict({
@@ -144,7 +144,7 @@ describe('Meeting Conflict Detection', () => {
         id: 'created-1',
         scheduledFor: hour(0),
         scheduledEnd: hour(2),
-        meetingState: 'SEARCHING',
+        meetingState: 'ACCEPTED',
       });
 
       const result = findMeetingTimeConflict({
@@ -182,7 +182,7 @@ describe('Meeting Conflict Detection', () => {
         id: 'created-1',
         scheduledFor: hour(0),
         scheduledEnd: hour(2),
-        meetingState: 'SEARCHING',
+        meetingState: 'ACCEPTED',
       });
       const acceptedMeeting = createMockMeeting({
         id: 'accepted-1',
@@ -209,6 +209,25 @@ describe('Meeting Conflict Detection', () => {
    * These meetings should NOT cause conflicts
    */
   describe('excluded meeting types', () => {
+    // Only confirmed time blocks the calendar. Pending invites (SEARCHING) and meetings
+    // that won't happen (REJECTED, CANCELED) don't. Changed 2026-02-27 (5fb56ce, fe91cc4, a9264fe).
+    it.each(['SEARCHING', 'REJECTED', 'CANCELED'] as const)('ignores %s meetings', (meetingState) => {
+      const meeting = createMockMeeting({
+        scheduledFor: hour(0),
+        scheduledEnd: hour(2),
+        meetingState,
+      });
+
+      const result = findMeetingTimeConflict({
+        userCreatedMeetings: [meeting],
+        userAcceptedMeetings: [meeting],
+        scheduledFor: hour(1),
+        scheduledEnd: hour(3),
+      });
+
+      expect(result).toBeNull();
+    });
+
     it('ignores PAST meetings', () => {
       const pastMeeting = createMockMeeting({
         scheduledFor: hour(0),
@@ -263,7 +282,7 @@ describe('Meeting Conflict Detection', () => {
       const broadcastMeeting = createMockBroadcast({
         scheduledFor: hour(0),
         scheduledEnd: hour(2),
-        meetingState: 'SEARCHING',
+        meetingState: 'ACCEPTED',
       });
 
       const result = findMeetingTimeConflict({
@@ -306,7 +325,7 @@ describe('Meeting Conflict Detection', () => {
         id: 'meeting-to-update',
         scheduledFor: hour(0),
         scheduledEnd: hour(2),
-        meetingState: 'SEARCHING',
+        meetingState: 'ACCEPTED',
       });
 
       // Check same time slot, excluding the meeting itself
@@ -326,13 +345,13 @@ describe('Meeting Conflict Detection', () => {
         id: 'meeting-to-update',
         scheduledFor: hour(0),
         scheduledEnd: hour(2),
-        meetingState: 'SEARCHING',
+        meetingState: 'ACCEPTED',
       });
       const otherMeeting = createMockMeeting({
         id: 'other-meeting',
         scheduledFor: hour(1),
         scheduledEnd: hour(3),
-        meetingState: 'SEARCHING',
+        meetingState: 'ACCEPTED',
       });
 
       const result = findMeetingTimeConflict({
