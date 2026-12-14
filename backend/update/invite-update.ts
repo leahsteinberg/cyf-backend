@@ -1,4 +1,5 @@
 import { prisma } from "../auth.js";
+import { isBlockedEitherWay } from "../query/block-lookup.js";
 
 export const createInvite = async ({userFromId, userToPhoneNumber}: {userFromId: string, userToPhoneNumber: string}) => {
     const invite = await prisma.invitation.create({
@@ -36,6 +37,10 @@ export const createFriendRequest = async ({
     ]);
 
     if (!recipient?.phoneNumber) throw new FriendRequestError('USER_NOT_FOUND');
+    // Report a block as "not found" so the sender can't tell they've been blocked.
+    if (await isBlockedEitherWay({ userIdA: userFromId, userIdB: userToId })) {
+        throw new FriendRequestError('USER_NOT_FOUND');
+    }
 
     const [existingFriendship, existingInvite] = await Promise.all([
         prisma.friendship.findFirst({

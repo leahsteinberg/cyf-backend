@@ -6,6 +6,7 @@ import type { Request, Response } from 'express';
 import { createInvite, deleteInvite } from "../backend/update/invite-update.js";
 import { findInvite, getSentInvites, getFriendInvites } from "../backend/query/invite-lookup.js";
 import { BadRequestError, ConflictError, NotFoundError } from "../backend/errors.js";
+import { getBlockedIdsEitherWay } from "../backend/query/block-lookup.js";
 
 
 export const handleCreateInvite = async (req: Request, res: Response) => {
@@ -54,8 +55,11 @@ export const handleGetFriendInvites = async(req: Request, res: Response) => {
         return res.status(404).json({ error: "User not found or phone number not set" });
     }
 
-    const friendInvites = await getFriendInvites({userToPhoneNumber: phoneNumber});
-    res.json(friendInvites);
+    const [friendInvites, blockedIds] = await Promise.all([
+        getFriendInvites({userToPhoneNumber: phoneNumber}),
+        getBlockedIdsEitherWay({ userId: id }),
+    ]);
+    res.json(friendInvites.filter(invite => !blockedIds.has(invite.userFromId)));
 };
 
 export const handleRemoveInvite = async (req: Request, res: Response) => {

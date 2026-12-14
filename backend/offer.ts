@@ -31,9 +31,10 @@ export const acceptOffer = async ({ userId, offerId }
     : { userId: string, offerId: string }): Promise<Offer> => {
 
     const { acceptedOffer, meeting } = await prisma.$transaction(async (tx) => {
-        // 1. Claim the offer. Only succeeds if it is still OPEN and was offered to this user.
+        // 1. Claim the offer. Only succeeds if it is still OPEN, unexpired, and was offered
+        //    to this user. (Expiry is checked here, not left to the cleanup job.)
         const claimed = await tx.offer.updateMany({
-            where: { id: offerId, userOfferedId: userId, offerState: OPEN_OFFER_STATE },
+            where: { id: offerId, userOfferedId: userId, offerState: OPEN_OFFER_STATE, expiresAt: { gt: new Date() } },
             data: { offerState: ACCEPTED_OFFER_STATE },
         });
         if (claimed.count === 0) {

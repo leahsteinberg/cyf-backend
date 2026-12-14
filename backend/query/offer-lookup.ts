@@ -8,7 +8,9 @@ export const getOffersForUser = async ({userId}: {userId: string}): Promise<Offe
     const offers = await prisma.offer.findMany({
         where: {
             userOfferedId: userId,
-            offerState: OPEN_OFFER_STATE
+            offerState: OPEN_OFFER_STATE,
+            // Expired offers may still be OPEN until the cleanup job runs; never show them.
+            expiresAt: { gt: new Date() },
         },
         include: {
             meeting: {

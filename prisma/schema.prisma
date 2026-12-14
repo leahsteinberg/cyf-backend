@@ -33,6 +33,8 @@ model User {
   userEvents          UserEvent[]   @relation("userEvents")
   ownedGroups         FriendGroup[] @relation("ownedGroups")
   groupMemberships    GroupMember[] @relation("groupMemberships")
+  blocksMade          Block[]       @relation("blocksMade")
+  blocksReceived      Block[]       @relation("blocksReceived")
 
   username        String?
   displayUsername String?
@@ -243,6 +245,39 @@ model UserEvent {
   @@index([userId, eventType])
   @@index([eventType, createdAt])
   @@map("userEvent")
+}
+
+// One user blocking another. Directional (blocker → blocked), but enforcement checks
+// both directions: neither user can see, friend, or send meetings to the other.
+model Block {
+  id        String   @id @default(uuid())
+  blockerId String
+  blocker   User     @relation("blocksMade", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedId String
+  blocked   User     @relation("blocksReceived", fields: [blockedId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+  @@map("block")
+}
+
+// A user reporting another user (App Store Guideline 1.2). User ids are plain strings,
+// not relations, so a report survives either account being deleted; the username
+// snapshot keeps it readable afterwards.
+model Report {
+  id                     String   @id @default(uuid())
+  reporterId             String
+  reportedUserId         String
+  reportedUsernameAtTime String?
+  reason                 String // SPAM | HARASSMENT | INAPPROPRIATE | IMPERSONATION | OTHER
+  details                String?
+  status                 String   @default("OPEN") // OPEN | REVIEWED | ACTIONED
+  createdAt              DateTime @default(now())
+
+  @@index([reportedUserId])
+  @@index([status, createdAt])
+  @@map("report")
 }
 
 enum OfferState {

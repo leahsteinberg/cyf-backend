@@ -14,6 +14,7 @@ import { handleCreateMeeting, handleGetMeetings, handleCancelMeeting } from './e
 import { handleCreateSmartMeeting } from './endpoint-handlers/smart-meeting-handler.js';
 import { handleGetOffers, handleAcceptOffer, handleRejectOffer } from './endpoint-handlers/offer-handler.js';
 import { handleCronRound } from './endpoint-handlers/cron-handler.js';
+import { requireCronSecret } from './middleware/require-cron-secret.js';
 import { handlePush } from './endpoint-handlers/push-handler.js';
 import { handleBroadcastNow, handleBroadcastEnd, handleIsUserBroadcasting } from './endpoint-handlers/broadcast-handler.js';
 import { handleCallStart, handleCallEnd, handleCallError } from './endpoint-handlers/call-handler.js';
@@ -23,6 +24,7 @@ import { handleGenerateSuggestions } from './endpoint-handlers/ai-suggestion-han
 import { handleSuggestNewTime } from './endpoint-handlers/suggest-new-time-handler.js';
 import { handleUploadAvatar, handleGetAvatar } from './endpoint-handlers/avatar-handler.js';
 import { handleUploadMeetingPhoto, handleDeleteMeetingPhoto, handleUpdateMeetingMeta } from './endpoint-handlers/meeting-content-handler.js';
+import { handleBlockUser, handleUnblockUser, handleGetBlockedUsers, handleReportUser } from './endpoint-handlers/safety-handler.js';
 import { handleCreateGroup, handleGetGroups, handleAddGroupMember, handleRemoveGroupMember, handleDeleteGroup } from './endpoint-handlers/group-handler.js';
 
 // Import event system to register handlers (side effect import)
@@ -74,6 +76,12 @@ app.post('/api/get-friends', validateBody(s.getFriendsBody), handleGetFriends);
 app.post('/api/search-users', validateBody(s.searchUsersBody), handleSearchUsers);
 app.post('/api/send-friend-request', validateBody(s.sendFriendRequestBody), handleSendFriendRequest);
 
+// REPORT & BLOCK ENDPOINTS (acting user comes from the session)
+app.post('/api/block-user', validateBody(s.blockUserBody), handleBlockUser);
+app.post('/api/unblock-user', validateBody(s.blockUserBody), handleUnblockUser);
+app.post('/api/get-blocked-users', handleGetBlockedUsers);
+app.post('/api/report-user', validateBody(s.reportUserBody), handleReportUser);
+
 // GROUP ENDPOINTS
 app.post('/api/create-group', validateBody(s.createGroupBody), handleCreateGroup);
 app.post('/api/get-groups', validateBody(s.getGroupsBody), handleGetGroups);
@@ -116,7 +124,8 @@ app.get('/api/create-sample-suggestion', handleCreateSampleSuggestion);
 app.get('/api/generate-suggestions', handleGenerateSuggestions);
 app.post('/api/suggest-new-time', validateBody(s.suggestNewTimeBody), handleSuggestNewTime);
 
-app.get('/api/simulate-cron-round', handleCronRound)
+// Internal: called by the scheduler, not the app.
+app.post('/api/cron/process-meetings', requireCronSecret, handleCronRound);
 
 //AVATAR ENDPOINTS
 app.post('/api/upload-avatar', validateBody(s.uploadAvatarBody), handleUploadAvatar);

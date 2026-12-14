@@ -92,6 +92,17 @@ export const searchUsersBody = z.looseObject({
 
 export const sendFriendRequestBody = z.looseObject({ userFromId: id, userToId: id });
 
+// ---------- Report & block ----------
+// The acting user comes from the session (req.userId), not the body.
+
+export const blockUserBody = z.looseObject({ blockedUserId: id });
+
+export const reportUserBody = z.looseObject({
+    reportedUserId: id,
+    reason: z.enum(['SPAM', 'HARASSMENT', 'INAPPROPRIATE', 'IMPERSONATION', 'OTHER']),
+    details: z.string().max(2000).nullish(),
+});
+
 // ---------- Groups ----------
 
 export const createGroupBody = z.looseObject({

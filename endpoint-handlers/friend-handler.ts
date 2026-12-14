@@ -3,6 +3,7 @@ import { enrichFriendsWithBroadcastStatus, enrichFriendsWithCallIntents } from "
 import { searchUsersByUsername } from "../backend/query/user-lookup.js";
 import { getFriendIds } from "../backend/query/friendship-lookup.js";
 import { getPendingInvitePhoneNumbers } from "../backend/query/invite-lookup.js";
+import { getBlockedIdsEitherWay } from "../backend/query/block-lookup.js";
 import { createFriendRequest, FriendRequestError } from "../backend/update/invite-update.js";
 import { sendPushNotification, isValidExpoPushToken } from "../backend/push-notifications.js";
 import type { Request, Response } from 'express';
@@ -18,8 +19,9 @@ export const handleSearchUsers = async (req: Request, res: Response) => {
   }
 
   try {
+    const blockedIds = await getBlockedIdsEitherWay({ userId: requesterId });
     const [users, friendIds, pendingPhoneNumbers] = await Promise.all([
-      searchUsersByUsername({ query: query.trim(), requesterId }),
+      searchUsersByUsername({ query: query.trim(), requesterId, excludeIds: [...blockedIds] }),
       getFriendIds({ userId: requesterId }),
       getPendingInvitePhoneNumbers({ userFromId: requesterId }),
     ]);

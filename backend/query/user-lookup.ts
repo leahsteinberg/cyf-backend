@@ -75,14 +75,17 @@ export const getUserPhoneNumber = async ({ userId }: { userId: string }): Promis
 export const searchUsersByUsername = async ({
     query,
     requesterId,
+    excludeIds = [],
 }: {
     query: string;
     requesterId: string;
+    /** Users to leave out of the results, e.g. anyone blocked in either direction. */
+    excludeIds?: string[];
 }) => {
     return prisma.user.findMany({
         where: {
             username: { startsWith: query, mode: 'insensitive' },
-            NOT: { id: requesterId },
+            id: { notIn: [requesterId, ...excludeIds] },
         },
         select: {
             id: true,

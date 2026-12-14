@@ -265,6 +265,24 @@ exports.Prisma.UserEventScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.BlockScalarFieldEnum = {
+  id: 'id',
+  blockerId: 'blockerId',
+  blockedId: 'blockedId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.ReportScalarFieldEnum = {
+  id: 'id',
+  reporterId: 'reporterId',
+  reportedUserId: 'reportedUserId',
+  reportedUsernameAtTime: 'reportedUsernameAtTime',
+  reason: 'reason',
+  details: 'details',
+  status: 'status',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -362,7 +380,9 @@ exports.Prisma.ModelName = {
   BroadcastMetadata: 'BroadcastMetadata',
   Offer: 'Offer',
   UserSignal: 'UserSignal',
-  UserEvent: 'UserEvent'
+  UserEvent: 'UserEvent',
+  Block: 'Block',
+  Report: 'Report'
 };
 
 /**
