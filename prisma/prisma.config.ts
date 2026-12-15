@@ -1,6 +1,4 @@
 import { defineConfig } from '@prisma/client/edge'
-console.log('database url is ---', process.env.DATABASE_URL)
-
 
 export default defineConfig({
   datasources: {

@@ -8,7 +8,8 @@ import {
     getEffectiveTimeType,
     REJECTED_MEETING_STATE,
     SEARCHING_MEETING_STATE,
-    CANCELED_MEETING_STATE
+    CANCELED_MEETING_STATE,
+    EXPIRED_MEETING_STATE
 } from '../types.js';
 
 /**
@@ -19,7 +20,7 @@ import {
  * - DRAFT meetings (not yet activated)
  * - DISMISSED meetings (user dismissed the suggestion)
  * - SEARCHING meetings (pending invites nobody has accepted yet)
- * - REJECTED and CANCELED meetings (won't happen)
+ * - REJECTED, CANCELED and EXPIRED meetings (won't happen)
  * - BROADCAST meetings (IMMEDIATE - any target type, don't block calendar)
  * - UNKNOWN time meetings (no set time yet)
  *
@@ -65,7 +66,8 @@ export const findMeetingTimeConflict = ({
             meeting.meetingState === DISMISSED_DRAFT_MEETING_STATE ||
             meeting.meetingState === REJECTED_MEETING_STATE ||
             meeting.meetingState === SEARCHING_MEETING_STATE ||
-            meeting.meetingState === CANCELED_MEETING_STATE
+            meeting.meetingState === CANCELED_MEETING_STATE ||
+            meeting.meetingState === EXPIRED_MEETING_STATE
         ) {
             return true;
         }

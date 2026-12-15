@@ -20,9 +20,12 @@ describe('EventBus', () => {
   const handlers: Array<{ eventType: string; handler: Function }> = [];
 
   afterEach(() => {
-    // Clean up any handlers registered during tests
-    for (const { eventType, handler } of handlers) {
-      eventBus.removeListener(eventType, handler as any);
+    // Clean up any handlers registered during tests. onEvent registers a crash-safe
+    // wrapper, not the handler itself, so removeListener(handler) wouldn't find it;
+    // remove all listeners for the event types used instead. (This file imports
+    // event-bus.js directly, so no production handlers are registered here.)
+    for (const eventType of new Set(handlers.map(h => h.eventType))) {
+      eventBus.removeAllListeners(eventType);
     }
     handlers.length = 0;
   });

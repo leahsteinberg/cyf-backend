@@ -210,8 +210,9 @@ describe('Meeting Conflict Detection', () => {
    */
   describe('excluded meeting types', () => {
     // Only confirmed time blocks the calendar. Pending invites (SEARCHING) and meetings
-    // that won't happen (REJECTED, CANCELED) don't. Changed 2026-02-27 (5fb56ce, fe91cc4, a9264fe).
-    it.each(['SEARCHING', 'REJECTED', 'CANCELED'] as const)('ignores %s meetings', (meetingState) => {
+    // that won't happen (REJECTED, CANCELED, EXPIRED) don't. Changed 2026-02-27 (5fb56ce,
+    // fe91cc4, a9264fe); EXPIRED added 2026-12-14.
+    it.each(['SEARCHING', 'REJECTED', 'CANCELED', 'EXPIRED'] as const)('ignores %s meetings', (meetingState) => {
       const meeting = createMockMeeting({
         scheduledFor: hour(0),
         scheduledEnd: hour(2),

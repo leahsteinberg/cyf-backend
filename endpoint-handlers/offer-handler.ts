@@ -5,6 +5,7 @@ import { setOfferRejected } from '../backend/update/offer-update.js';
 import { ACCEPTED_OFFER_STATE, isBroadcastMeeting, OPEN_OFFER_STATE, REJECTED_MEETING_STATE, SEARCHING_MEETING_STATE } from '../types.js';
 import { setMeetingState } from '../backend/update/meeting-update.js';
 import { transitionMeeting } from '../backend/transition-meeting.js';
+import { ConflictError, ForbiddenError, NotFoundError } from '../backend/errors.js';
 
 
 
@@ -18,7 +19,8 @@ export const handleGetOffers = async (req: Request, res: Response) => {
   try {
     const offers = await getOffersForUser({ userId });
 
-    // Filter out duplicate broadcast offers from the same user, keeping only the newest
+    // Filter out duplicate broadcast offers from the same user, keeping only the newest.
+    // Relies on getOffersForUser ordering by createdAt desc (newest first).
     // This applies to ALL broadcasts (IMMEDIATE), not just OPEN broadcasts
     const seenBroadcastUsers = new Set<string>();
     const filteredOffers = offers.filter(offer => {
@@ -35,7 +37,7 @@ export const handleGetOffers = async (req: Request, res: Response) => {
 
       return true;
     });
-    res.json(offers);
+    res.json(filteredOffers);
   } catch (error) {
     console.error("Error fetching offers:", error);
     res.status(500).json({ error: "Internal server error" });
@@ -64,37 +66,37 @@ export const handleRejectOffer = async (req: Request, res: Response) => {
     return res.status(400).json({error: "userId and offerId are required to reject offer"})
   }
 
-  try {
-    const offer = await getOfferById({offerId})
-    if (!offer) {
-      throw new Error("Cannot find offer")
-    }
-    if (offer.offerState !== OPEN_OFFER_STATE ) {
-      throw new Error("Cannot reject an offer that is not open.")
-    }
-    const meetingId = offer.meetingId;
-    const meeting = await getMeetingById({meetingId});
-    if (meeting?.meetingState !== SEARCHING_MEETING_STATE) {
-      throw new Error("Cannot reject an offer that is not open.")
-    }
-    
-    const rejectedOffer = await setOfferRejected({ offerId });
-    const offers = await getMeetingOffers({meetingId});
-    
-
-    const openOffers = offers.filter(o => o.offerState === OPEN_OFFER_STATE);
-    // Only transition to REJECTED if:
-    // - No open offers remain AND
-    // - Not enough acceptances to meet minParticipants
-    if (openOffers.length === 0) {
-      if (meeting && meeting.acceptedUserIds.length < meeting.minParticipants) {
-        await transitionMeeting({meetingId, toState: REJECTED_MEETING_STATE, actorId: userId});
-      }
-    }
-    res.json(rejectedOffer);
-
-  } catch (error) {
-    console.error("Error rejecting offer:", error);
-    res.status(500).json({ error: "Internal server error" });
+  // No try/catch: expected outcomes are typed errors (404/403/409) and anything
+  // unexpected becomes a generic 500, both via the error middleware.
+  const offer = await getOfferById({offerId})
+  if (!offer) {
+    throw new NotFoundError("This offer doesn't exist.", 'OFFER_NOT_FOUND');
   }
+  // Only the person the offer was sent to can reject it. Checked before anything
+  // else so a non-owner learns nothing about the offer's state.
+  if (offer.userOfferedId !== userId) {
+    throw new ForbiddenError("You can only reject offers sent to you.");
+  }
+  if (offer.offerState !== OPEN_OFFER_STATE ) {
+    throw new ConflictError("This offer is no longer open.", 'OFFER_NOT_OPEN');
+  }
+  const meetingId = offer.meetingId;
+  const meeting = await getMeetingById({meetingId});
+  if (meeting?.meetingState !== SEARCHING_MEETING_STATE) {
+    throw new ConflictError("This meeting is no longer open.", 'MEETING_NOT_OPEN');
+  }
+
+  const rejectedOffer = await setOfferRejected({ offerId });
+  const offers = await getMeetingOffers({meetingId});
+
+  const openOffers = offers.filter(o => o.offerState === OPEN_OFFER_STATE);
+  // Only transition to REJECTED if:
+  // - No open offers remain AND
+  // - Not enough acceptances to meet minParticipants
+  if (openOffers.length === 0) {
+    if (meeting.acceptedUserIds.length < meeting.minParticipants) {
+      await transitionMeeting({meetingId, toState: REJECTED_MEETING_STATE, actorId: userId});
+    }
+  }
+  res.json(rejectedOffer);
 }
