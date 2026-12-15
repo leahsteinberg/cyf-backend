@@ -40,6 +40,11 @@ model User {
   displayUsername String?
   avatarUrl       String?
 
+  /// Permission to send this user's data to OpenAI for suggestions (App Store Guideline 5.1.2(i)).
+  /// null = not asked yet, true = allowed, false = declined. AI features check this first.
+  aiConsent   Boolean?
+  aiConsentAt DateTime?
+
   @@unique([phoneNumber])
   @@unique([username])
   @@map("user")

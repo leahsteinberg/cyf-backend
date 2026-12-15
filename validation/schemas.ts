@@ -103,6 +103,11 @@ export const reportUserBody = z.looseObject({
     details: z.string().max(2000).nullish(),
 });
 
+// ---------- AI consent ----------
+// The acting user comes from the session (req.userId), not the body.
+
+export const setAiConsentBody = z.looseObject({ consent: z.boolean() });
+
 // ---------- Groups ----------
 
 export const createGroupBody = z.looseObject({

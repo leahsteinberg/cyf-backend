@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { getMeetingById, enrichMeetingsWithAcceptedUsers } from '../backend/query/meeting-lookup.js';
 import { suggestNewTime } from '../backend/ai/suggest-new-time-service.js';
+import { requireAiConsent } from '../backend/ai/ai-consent.js';
 import { createDraftMeeting } from '../backend/draft-meeting.js';
 import { createMeeting, cancelReplacedMeeting } from '../backend/update/meeting-update.js';
 import { processOffersForNewMeeting } from '../backend/process-meeting.js';
@@ -42,6 +43,9 @@ export const handleSuggestNewTime = async (req: Request, res: Response) => {
             error: `modifier must be ${MAX_MODIFIER_LENGTH} characters or fewer`,
         });
     }
+
+    // Only send this user's data to OpenAI if they've allowed it (403 AI_CONSENT_REQUIRED otherwise).
+    await requireAiConsent(userId);
 
     try {
         // 1. Fetch original meeting

@@ -2525,6 +2525,8 @@ export namespace Prisma {
     username: string | null
     displayUsername: string | null
     avatarUrl: string | null
+    aiConsent: boolean | null
+    aiConsentAt: Date | null
   }
 
   export type UserMaxAggregateOutputType = {
@@ -2543,6 +2545,8 @@ export namespace Prisma {
     username: string | null
     displayUsername: string | null
     avatarUrl: string | null
+    aiConsent: boolean | null
+    aiConsentAt: Date | null
   }
 
   export type UserCountAggregateOutputType = {
@@ -2561,6 +2565,8 @@ export namespace Prisma {
     username: number
     displayUsername: number
     avatarUrl: number
+    aiConsent: number
+    aiConsentAt: number
     _all: number
   }
 
@@ -2581,6 +2587,8 @@ export namespace Prisma {
     username?: true
     displayUsername?: true
     avatarUrl?: true
+    aiConsent?: true
+    aiConsentAt?: true
   }
 
   export type UserMaxAggregateInputType = {
@@ -2599,6 +2607,8 @@ export namespace Prisma {
     username?: true
     displayUsername?: true
     avatarUrl?: true
+    aiConsent?: true
+    aiConsentAt?: true
   }
 
   export type UserCountAggregateInputType = {
@@ -2617,6 +2627,8 @@ export namespace Prisma {
     username?: true
     displayUsername?: true
     avatarUrl?: true
+    aiConsent?: true
+    aiConsentAt?: true
     _all?: true
   }
 
@@ -2708,6 +2720,8 @@ export namespace Prisma {
     username: string | null
     displayUsername: string | null
     avatarUrl: string | null
+    aiConsent: boolean | null
+    aiConsentAt: Date | null
     _count: UserCountAggregateOutputType | null
     _min: UserMinAggregateOutputType | null
     _max: UserMaxAggregateOutputType | null
@@ -2743,6 +2757,8 @@ export namespace Prisma {
     username?: boolean
     displayUsername?: boolean
     avatarUrl?: boolean
+    aiConsent?: boolean
+    aiConsentAt?: boolean
     sessions?: boolean | User$sessionsArgs<ExtArgs>
     accounts?: boolean | User$accountsArgs<ExtArgs>
     friendsWith?: boolean | User$friendsWithArgs<ExtArgs>
@@ -2776,6 +2792,8 @@ export namespace Prisma {
     username?: boolean
     displayUsername?: boolean
     avatarUrl?: boolean
+    aiConsent?: boolean
+    aiConsentAt?: boolean
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -2794,6 +2812,8 @@ export namespace Prisma {
     username?: boolean
     displayUsername?: boolean
     avatarUrl?: boolean
+    aiConsent?: boolean
+    aiConsentAt?: boolean
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectScalar = {
@@ -2812,9 +2832,11 @@ export namespace Prisma {
     username?: boolean
     displayUsername?: boolean
     avatarUrl?: boolean
+    aiConsent?: boolean
+    aiConsentAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "name" | "emailVerified" | "image" | "createdAt" | "updatedAt" | "phoneNumber" | "phoneNumberVerified" | "pushToken" | "timezone" | "isBroadcasting" | "username" | "displayUsername" | "avatarUrl", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "name" | "emailVerified" | "image" | "createdAt" | "updatedAt" | "phoneNumber" | "phoneNumberVerified" | "pushToken" | "timezone" | "isBroadcasting" | "username" | "displayUsername" | "avatarUrl" | "aiConsent" | "aiConsentAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     sessions?: boolean | User$sessionsArgs<ExtArgs>
     accounts?: boolean | User$accountsArgs<ExtArgs>
@@ -2869,6 +2891,12 @@ export namespace Prisma {
       username: string | null
       displayUsername: string | null
       avatarUrl: string | null
+      /**
+       * Permission to send this user's data to OpenAI for suggestions (App Store Guideline 5.1.2(i)).
+       * null = not asked yet, true = allowed, false = declined. AI features check this first.
+       */
+      aiConsent: boolean | null
+      aiConsentAt: Date | null
     }, ExtArgs["result"]["user"]>
     composites: {}
   }
@@ -3321,6 +3349,8 @@ export namespace Prisma {
     readonly username: FieldRef<"User", 'String'>
     readonly displayUsername: FieldRef<"User", 'String'>
     readonly avatarUrl: FieldRef<"User", 'String'>
+    readonly aiConsent: FieldRef<"User", 'Boolean'>
+    readonly aiConsentAt: FieldRef<"User", 'DateTime'>
   }
     
 
@@ -19479,7 +19509,9 @@ export namespace Prisma {
     isBroadcasting: 'isBroadcasting',
     username: 'username',
     displayUsername: 'displayUsername',
-    avatarUrl: 'avatarUrl'
+    avatarUrl: 'avatarUrl',
+    aiConsent: 'aiConsent',
+    aiConsentAt: 'aiConsentAt'
   };
 
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -19936,6 +19968,8 @@ export namespace Prisma {
     username?: StringNullableFilter<"User"> | string | null
     displayUsername?: StringNullableFilter<"User"> | string | null
     avatarUrl?: StringNullableFilter<"User"> | string | null
+    aiConsent?: BoolNullableFilter<"User"> | boolean | null
+    aiConsentAt?: DateTimeNullableFilter<"User"> | Date | string | null
     sessions?: SessionListRelationFilter
     accounts?: AccountListRelationFilter
     friendsWith?: FriendshipListRelationFilter
@@ -19968,6 +20002,8 @@ export namespace Prisma {
     username?: SortOrderInput | SortOrder
     displayUsername?: SortOrderInput | SortOrder
     avatarUrl?: SortOrderInput | SortOrder
+    aiConsent?: SortOrderInput | SortOrder
+    aiConsentAt?: SortOrderInput | SortOrder
     sessions?: SessionOrderByRelationAggregateInput
     accounts?: AccountOrderByRelationAggregateInput
     friendsWith?: FriendshipOrderByRelationAggregateInput
@@ -20003,6 +20039,8 @@ export namespace Prisma {
     isBroadcasting?: BoolFilter<"User"> | boolean
     displayUsername?: StringNullableFilter<"User"> | string | null
     avatarUrl?: StringNullableFilter<"User"> | string | null
+    aiConsent?: BoolNullableFilter<"User"> | boolean | null
+    aiConsentAt?: DateTimeNullableFilter<"User"> | Date | string | null
     sessions?: SessionListRelationFilter
     accounts?: AccountListRelationFilter
     friendsWith?: FriendshipListRelationFilter
@@ -20035,6 +20073,8 @@ export namespace Prisma {
     username?: SortOrderInput | SortOrder
     displayUsername?: SortOrderInput | SortOrder
     avatarUrl?: SortOrderInput | SortOrder
+    aiConsent?: SortOrderInput | SortOrder
+    aiConsentAt?: SortOrderInput | SortOrder
     _count?: UserCountOrderByAggregateInput
     _max?: UserMaxOrderByAggregateInput
     _min?: UserMinOrderByAggregateInput
@@ -20059,6 +20099,8 @@ export namespace Prisma {
     username?: StringNullableWithAggregatesFilter<"User"> | string | null
     displayUsername?: StringNullableWithAggregatesFilter<"User"> | string | null
     avatarUrl?: StringNullableWithAggregatesFilter<"User"> | string | null
+    aiConsent?: BoolNullableWithAggregatesFilter<"User"> | boolean | null
+    aiConsentAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   }
 
   export type SessionWhereInput = {
@@ -21047,6 +21089,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionCreateNestedManyWithoutUserInput
     accounts?: AccountCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipCreateNestedManyWithoutUser2Input
@@ -21079,6 +21123,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipUncheckedCreateNestedManyWithoutUser2Input
@@ -21111,6 +21157,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUpdateManyWithoutUserNestedInput
     accounts?: AccountUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUpdateManyWithoutUser2NestedInput
@@ -21143,6 +21191,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUncheckedUpdateManyWithoutUser2NestedInput
@@ -21175,6 +21225,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
   }
 
   export type UserUpdateManyMutationInput = {
@@ -21193,6 +21245,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type UserUncheckedUpdateManyInput = {
@@ -21211,6 +21265,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type SessionCreateInput = {
@@ -22280,6 +22336,17 @@ export namespace Prisma {
     not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
   }
 
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
   export type SessionListRelationFilter = {
     every?: SessionWhereInput
     some?: SessionWhereInput
@@ -22411,6 +22478,8 @@ export namespace Prisma {
     username?: SortOrder
     displayUsername?: SortOrder
     avatarUrl?: SortOrder
+    aiConsent?: SortOrder
+    aiConsentAt?: SortOrder
   }
 
   export type UserMaxOrderByAggregateInput = {
@@ -22429,6 +22498,8 @@ export namespace Prisma {
     username?: SortOrder
     displayUsername?: SortOrder
     avatarUrl?: SortOrder
+    aiConsent?: SortOrder
+    aiConsentAt?: SortOrder
   }
 
   export type UserMinOrderByAggregateInput = {
@@ -22447,6 +22518,8 @@ export namespace Prisma {
     username?: SortOrder
     displayUsername?: SortOrder
     avatarUrl?: SortOrder
+    aiConsent?: SortOrder
+    aiConsentAt?: SortOrder
   }
 
   export type StringWithAggregatesFilter<$PrismaModel = never> = {
@@ -22515,6 +22588,20 @@ export namespace Prisma {
     _max?: NestedBoolNullableFilter<$PrismaModel>
   }
 
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
   export type UserScalarRelationFilter = {
     is?: UserWhereInput
     isNot?: UserWhereInput
@@ -22551,17 +22638,6 @@ export namespace Prisma {
     ipAddress?: SortOrder
     userAgent?: SortOrder
     userId?: SortOrder
-  }
-
-  export type DateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
   }
 
   export type AccountCountOrderByAggregateInput = {
@@ -22610,20 +22686,6 @@ export namespace Prisma {
     password?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-  }
-
-  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type VerificationCountOrderByAggregateInput = {
@@ -23528,6 +23590,10 @@ export namespace Prisma {
     set?: boolean | null
   }
 
+  export type NullableDateTimeFieldUpdateOperationsInput = {
+    set?: Date | string | null
+  }
+
   export type SessionUpdateManyWithoutUserNestedInput = {
     create?: XOR<SessionCreateWithoutUserInput, SessionUncheckedCreateWithoutUserInput> | SessionCreateWithoutUserInput[] | SessionUncheckedCreateWithoutUserInput[]
     connectOrCreate?: SessionCreateOrConnectWithoutUserInput | SessionCreateOrConnectWithoutUserInput[]
@@ -23938,10 +24004,6 @@ export namespace Prisma {
     create?: XOR<UserCreateWithoutAccountsInput, UserUncheckedCreateWithoutAccountsInput>
     connectOrCreate?: UserCreateOrConnectWithoutAccountsInput
     connect?: UserWhereUniqueInput
-  }
-
-  export type NullableDateTimeFieldUpdateOperationsInput = {
-    set?: Date | string | null
   }
 
   export type UserUpdateOneRequiredWithoutAccountsNestedInput = {
@@ -24512,6 +24574,17 @@ export namespace Prisma {
     not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
   }
 
+  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
   export type NestedStringWithAggregatesFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -24596,17 +24669,6 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedBoolNullableFilter<$PrismaModel>
     _max?: NestedBoolNullableFilter<$PrismaModel>
-  }
-
-  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
   }
 
   export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -25662,6 +25724,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     accounts?: AccountCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipCreateNestedManyWithoutUser2Input
     friendsOf?: FriendshipCreateNestedManyWithoutUser1Input
@@ -25693,6 +25757,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipUncheckedCreateNestedManyWithoutUser2Input
     friendsOf?: FriendshipUncheckedCreateNestedManyWithoutUser1Input
@@ -25740,6 +25806,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     accounts?: AccountUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUpdateManyWithoutUser2NestedInput
     friendsOf?: FriendshipUpdateManyWithoutUser1NestedInput
@@ -25771,6 +25839,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUncheckedUpdateManyWithoutUser2NestedInput
     friendsOf?: FriendshipUncheckedUpdateManyWithoutUser1NestedInput
@@ -25802,6 +25872,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipCreateNestedManyWithoutUser2Input
     friendsOf?: FriendshipCreateNestedManyWithoutUser1Input
@@ -25833,6 +25905,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipUncheckedCreateNestedManyWithoutUser2Input
     friendsOf?: FriendshipUncheckedCreateNestedManyWithoutUser1Input
@@ -25880,6 +25954,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUpdateManyWithoutUser2NestedInput
     friendsOf?: FriendshipUpdateManyWithoutUser1NestedInput
@@ -25911,6 +25987,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUncheckedUpdateManyWithoutUser2NestedInput
     friendsOf?: FriendshipUncheckedUpdateManyWithoutUser1NestedInput
@@ -25942,6 +26020,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionCreateNestedManyWithoutUserInput
     accounts?: AccountCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipCreateNestedManyWithoutUser2Input
@@ -25973,6 +26053,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipUncheckedCreateNestedManyWithoutUser2Input
@@ -26009,6 +26091,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionCreateNestedManyWithoutUserInput
     accounts?: AccountCreateNestedManyWithoutUserInput
     friendsOf?: FriendshipCreateNestedManyWithoutUser1Input
@@ -26040,6 +26124,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     friendsOf?: FriendshipUncheckedCreateNestedManyWithoutUser1Input
@@ -26087,6 +26173,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUpdateManyWithoutUserNestedInput
     accounts?: AccountUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUpdateManyWithoutUser2NestedInput
@@ -26118,6 +26206,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUncheckedUpdateManyWithoutUser2NestedInput
@@ -26160,6 +26250,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUpdateManyWithoutUserNestedInput
     accounts?: AccountUpdateManyWithoutUserNestedInput
     friendsOf?: FriendshipUpdateManyWithoutUser1NestedInput
@@ -26191,6 +26283,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     friendsOf?: FriendshipUncheckedUpdateManyWithoutUser1NestedInput
@@ -26222,6 +26316,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionCreateNestedManyWithoutUserInput
     accounts?: AccountCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipCreateNestedManyWithoutUser2Input
@@ -26253,6 +26349,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipUncheckedCreateNestedManyWithoutUser2Input
@@ -26300,6 +26398,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUpdateManyWithoutUserNestedInput
     accounts?: AccountUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUpdateManyWithoutUser2NestedInput
@@ -26331,6 +26431,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUncheckedUpdateManyWithoutUser2NestedInput
@@ -26362,6 +26464,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionCreateNestedManyWithoutUserInput
     accounts?: AccountCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipCreateNestedManyWithoutUser2Input
@@ -26393,6 +26497,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipUncheckedCreateNestedManyWithoutUser2Input
@@ -26429,6 +26535,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionCreateNestedManyWithoutUserInput
     accounts?: AccountCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipCreateNestedManyWithoutUser2Input
@@ -26460,6 +26568,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipUncheckedCreateNestedManyWithoutUser2Input
@@ -26575,6 +26685,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUpdateManyWithoutUserNestedInput
     accounts?: AccountUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUpdateManyWithoutUser2NestedInput
@@ -26606,6 +26718,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUncheckedUpdateManyWithoutUser2NestedInput
@@ -26648,6 +26762,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUpdateManyWithoutUserNestedInput
     accounts?: AccountUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUpdateManyWithoutUser2NestedInput
@@ -26679,6 +26795,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUncheckedUpdateManyWithoutUser2NestedInput
@@ -26778,6 +26896,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionCreateNestedManyWithoutUserInput
     accounts?: AccountCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipCreateNestedManyWithoutUser2Input
@@ -26809,6 +26929,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipUncheckedCreateNestedManyWithoutUser2Input
@@ -26944,6 +27066,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUpdateManyWithoutUserNestedInput
     accounts?: AccountUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUpdateManyWithoutUser2NestedInput
@@ -26975,6 +27099,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUncheckedUpdateManyWithoutUser2NestedInput
@@ -27059,6 +27185,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionCreateNestedManyWithoutUserInput
     accounts?: AccountCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipCreateNestedManyWithoutUser2Input
@@ -27090,6 +27218,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipUncheckedCreateNestedManyWithoutUser2Input
@@ -27164,6 +27294,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUpdateManyWithoutUserNestedInput
     accounts?: AccountUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUpdateManyWithoutUser2NestedInput
@@ -27195,6 +27327,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUncheckedUpdateManyWithoutUser2NestedInput
@@ -27467,6 +27601,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionCreateNestedManyWithoutUserInput
     accounts?: AccountCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipCreateNestedManyWithoutUser2Input
@@ -27498,6 +27634,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipUncheckedCreateNestedManyWithoutUser2Input
@@ -27636,6 +27774,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUpdateManyWithoutUserNestedInput
     accounts?: AccountUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUpdateManyWithoutUser2NestedInput
@@ -27667,6 +27807,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUncheckedUpdateManyWithoutUser2NestedInput
@@ -27725,6 +27867,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionCreateNestedManyWithoutUserInput
     accounts?: AccountCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipCreateNestedManyWithoutUser2Input
@@ -27756,6 +27900,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipUncheckedCreateNestedManyWithoutUser2Input
@@ -27803,6 +27949,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUpdateManyWithoutUserNestedInput
     accounts?: AccountUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUpdateManyWithoutUser2NestedInput
@@ -27834,6 +27982,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUncheckedUpdateManyWithoutUser2NestedInput
@@ -27865,6 +28015,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionCreateNestedManyWithoutUserInput
     accounts?: AccountCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipCreateNestedManyWithoutUser2Input
@@ -27896,6 +28048,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipUncheckedCreateNestedManyWithoutUser2Input
@@ -27943,6 +28097,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUpdateManyWithoutUserNestedInput
     accounts?: AccountUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUpdateManyWithoutUser2NestedInput
@@ -27974,6 +28130,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUncheckedUpdateManyWithoutUser2NestedInput
@@ -28005,6 +28163,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionCreateNestedManyWithoutUserInput
     accounts?: AccountCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipCreateNestedManyWithoutUser2Input
@@ -28036,6 +28196,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipUncheckedCreateNestedManyWithoutUser2Input
@@ -28072,6 +28234,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionCreateNestedManyWithoutUserInput
     accounts?: AccountCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipCreateNestedManyWithoutUser2Input
@@ -28103,6 +28267,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     avatarUrl?: string | null
+    aiConsent?: boolean | null
+    aiConsentAt?: Date | string | null
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     friendsWith?: FriendshipUncheckedCreateNestedManyWithoutUser2Input
@@ -28150,6 +28316,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUpdateManyWithoutUserNestedInput
     accounts?: AccountUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUpdateManyWithoutUser2NestedInput
@@ -28181,6 +28349,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUncheckedUpdateManyWithoutUser2NestedInput
@@ -28223,6 +28393,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUpdateManyWithoutUserNestedInput
     accounts?: AccountUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUpdateManyWithoutUser2NestedInput
@@ -28254,6 +28426,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aiConsent?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    aiConsentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     friendsWith?: FriendshipUncheckedUpdateManyWithoutUser2NestedInput

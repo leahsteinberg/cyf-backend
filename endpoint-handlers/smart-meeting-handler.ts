@@ -6,6 +6,8 @@ import { processOffersForNewMeeting } from '../backend/process-meeting.js';
 import { findMeetingTimeConflict } from '../backend/meeting-conflict.js';
 import { createDraftMeeting } from '../backend/draft-meeting.js';
 import { suggestTimeForFriends } from '../backend/ai/smart-meeting-service.js';
+import { requireAiConsent } from '../backend/ai/ai-consent.js';
+import { AppError } from '../backend/errors.js';
 import { generateSuggestions, createMeetingFromSuggestion } from '../backend/ai/suggestion-service.js';
 
 /**
@@ -130,6 +132,9 @@ export const handleCreateSmartMeeting = async (req: Request, res: Response) => {
         // PATH B: AI needed — time is missing
         // ================================================================
 
+        // Only send this user's data to OpenAI if they've allowed it.
+        await requireAiConsent(userFromId);
+
         // Case B1: target is known, AI picks the time
         if (hasTarget && hasSpecificTarget) {
             const aiTime = await suggestTimeForFriends({
@@ -177,6 +182,8 @@ export const handleCreateSmartMeeting = async (req: Request, res: Response) => {
         return res.json({ meeting, aiUsed: true });
 
     } catch (error) {
+        // Expected errors (e.g. AI consent required) go to the error handler with their own status.
+        if (error instanceof AppError) throw error;
         console.error('Error creating smart meeting:', error);
         return res.status(500).json({ error: 'Failed to create meeting' });
     }

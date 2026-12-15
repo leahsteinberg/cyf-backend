@@ -25,6 +25,7 @@ import { handleSuggestNewTime } from './endpoint-handlers/suggest-new-time-handl
 import { handleUploadAvatar, handleGetAvatar } from './endpoint-handlers/avatar-handler.js';
 import { handleUploadMeetingPhoto, handleDeleteMeetingPhoto, handleUpdateMeetingMeta } from './endpoint-handlers/meeting-content-handler.js';
 import { handleBlockUser, handleUnblockUser, handleGetBlockedUsers, handleReportUser } from './endpoint-handlers/safety-handler.js';
+import { handleGetAiConsent, handleSetAiConsent } from './endpoint-handlers/ai-consent-handler.js';
 import { handleCreateGroup, handleGetGroups, handleAddGroupMember, handleRemoveGroupMember, handleDeleteGroup } from './endpoint-handlers/group-handler.js';
 
 // Import event system to register handlers (side effect import)
@@ -81,6 +82,10 @@ app.post('/api/block-user', validateBody(s.blockUserBody), handleBlockUser);
 app.post('/api/unblock-user', validateBody(s.blockUserBody), handleUnblockUser);
 app.post('/api/get-blocked-users', handleGetBlockedUsers);
 app.post('/api/report-user', validateBody(s.reportUserBody), handleReportUser);
+
+// AI CONSENT ENDPOINTS (acting user comes from the session)
+app.post('/api/get-ai-consent', handleGetAiConsent);
+app.post('/api/set-ai-consent', validateBody(s.setAiConsentBody), handleSetAiConsent);
 
 // GROUP ENDPOINTS
 app.post('/api/create-group', validateBody(s.createGroupBody), handleCreateGroup);

@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { generateSuggestions, createMeetingFromSuggestion } from '../backend/ai/suggestion-service.js';
 import { AI_CONFIG } from '../backend/config/ai-config.js';
+import { getAiConsent } from '../backend/ai/ai-consent.js';
 
 export const handleGenerateSuggestions = async (req: Request, res: Response) => {
   const { userId } = req.body;
@@ -14,6 +15,11 @@ export const handleGenerateSuggestions = async (req: Request, res: Response) => 
   // }
 
   try {
+    // Background suggestions: if they haven't allowed AI, there's simply nothing to suggest.
+    if ((await getAiConsent(userId)) !== true) {
+      return res.json({ suggestions: [], message: 'AI suggestions are off' });
+    }
+
     // Generate suggestions from AI
     const suggestions = await generateSuggestions(userId);
 

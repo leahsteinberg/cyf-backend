@@ -135,7 +135,9 @@ exports.Prisma.UserScalarFieldEnum = {
   isBroadcasting: 'isBroadcasting',
   username: 'username',
   displayUsername: 'displayUsername',
-  avatarUrl: 'avatarUrl'
+  avatarUrl: 'avatarUrl',
+  aiConsent: 'aiConsent',
+  aiConsentAt: 'aiConsentAt'
 };
 
 exports.Prisma.SessionScalarFieldEnum = {
